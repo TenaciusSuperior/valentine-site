@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine</title>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Arial', sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        text-align: center;
+        background: linear-gradient(to right, #ff758c, #ff7eb3);
+        color: white;
+    }
+
+    h1 {
+        font-size: 3rem;
+        text-shadow: 1px 1px 5px rgba(0,0,0,0.3);
+        position: absolute;
+        width: 100%;
+        top: 20%;
+    }
+
+    .buttons {
+        position: relative; /* keep absolute button positions */
+        width: 100%;
+        height: 150px;
+        margin-top: 40%;
+    }
+
+    button {
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    position: fixed; /* changed from absolute to fixed */
+    transition: 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+#yesBtn {
+    background-color: #ff2e63;
+    color: white;
+    left: 30%;
+    top: 60%;
+}
+
+#noBtn {
+    background-color: white;
+    color: #ff2e63;
+    left: 60%;
+    top: 60%;
+}
+
+    /* Full-screen typewriter message */
+    #message {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        font-size: 2rem;
+        color: white;
+        padding: 40px;
+        box-sizing: border-box;
+        background: url('image/sample5.jpg') center/cover no-repeat;
+        background-color: rgba(0,0,0,0.4);
+        background-blend-mode: darken;
+        z-index: 10;
+        flex-direction: column;
+        white-space: pre-wrap;
+    }
+
+    .hearts {
+        position: absolute;
+        bottom: 0;
+        width: 25px;
+        height: 25px;
+        background: red;
+        clip-path: polygon(50% 0%, 61% 13%, 75% 13%, 85% 25%, 85% 38%, 75% 50%, 50% 75%, 25% 50%, 15% 38%, 15% 25%, 25% 13%, 39% 13%);
+        animation: floatUp 4s linear infinite;
+        opacity: 0.8;
+    }
+
+    @keyframes floatUp {
+        0% { transform: translateY(0) scale(1);}
+        50% { transform: translateY(-200px) scale(1.2);}
+        100% { transform: translateY(-400px) scale(1);}
+    }
+
+    /* Full-screen gallery */
+    #secondPage {
+        display: none;
+        width: 100vw;
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        overflow: hidden;
+    }
+
+    #gallery img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+    }
+
+    #gallery img.active {
+        opacity: 1;
+    }
+
+    /* Overlay text */
+    #overlayText {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3rem;
+        color: white;
+        text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+        pointer-events: none;
+    }
+
+
+#secondPage {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    overflow: hidden;
+    z-index: 20; /* above everything */
+}
+
+#gallery img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1s ease-in-out, transform 10s ease-in-out;
+}
+
+#gallery img.active {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.05); /* slight zoom for premium feel */
+}
+
+#overlayText {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: white;
+    text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+    pointer-events: none;
+    opacity: 0;
+    animation: fadeIn 3s forwards;
+}
+
+@keyframes fadeIn {
+    to { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<h2 id="landingTitle">Hi Pretty, Will you be my Valentine?💖Just don't try the "No" it won't work😏</h2>
+
+<div class="buttons" id="landingButtons">
+    <button id="yesBtn">Yes 💕</button>
+    <button id="noBtn">No 😢</button>
+</div>
+
+<div id="message"></div>
+
+<audio id="valMusic" loop>
+  <source src="music/sample-music.mp3" type="audio/mpeg">
+</audio>
+
+<div id="secondPage">
+    <div id="gallery">
+        <img src="image/sample1.jpg" class="active" alt="Pic 1">
+        <img src="image/sample2.jpg" alt="Pic 2">
+        <img src="image/sample3.jpg" alt="Pic 3">
+        <img src="image/sample4.jpg" alt="Pic 4">
+        <img src="image/sample5.jpg" alt="Pic 5">
+    </div>
+    <div id="overlayText">Officially Yours ❤️</div>
+</div>
+
+<script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const message = document.getElementById("message");
+    const music = document.getElementById("valMusic");
+    const secondPage = document.getElementById("secondPage");
+    const body = document.body;
+    const landingTitle = document.getElementById("landingTitle");
+    const landingButtons = document.getElementById("landingButtons");
+
+    // NO button floats away
+    noBtn.addEventListener("mouseover", moveButton);
+    noBtn.addEventListener("click", moveButton);
+    function moveButton() {
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 50);
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+    }
+
+    // Typewriter effect
+    function typeWriter(text, element, speed = 50, callback) {
+        let i = 0;
+        element.innerHTML = '';
+        const interval = setInterval(() => {
+            element.innerHTML += text.charAt(i);
+            i++;
+            if (i === text.length) {
+                clearInterval(interval);
+                if(callback) callback();
+            }
+        }, speed);
+    }
+
+    // Floating hearts
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('hearts');
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.animationDuration = 3 + Math.random() * 2 + 's';
+        body.appendChild(heart);
+        setTimeout(() => { body.removeChild(heart); }, 5000);
+    }
+    function startHearts() { setInterval(createHeart, 500); }
+
+    // Gallery slideshow
+    function startGallery() {
+        const imgs = document.querySelectorAll('#gallery img');
+        let current = 0;
+        setInterval(() => {
+            imgs[current].classList.remove('active');
+            current = (current + 1) % imgs.length;
+            imgs[current].classList.add('active');
+        }, 3000);
+    }
+
+    // YES button click
+    yesBtn.addEventListener("click", () => {
+        // hide landing elements
+        landingTitle.style.display = 'none';
+        landingButtons.style.display = 'none';
+
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+
+        music.play();
+
+        const text = "You just made this Valentine's Day unforgettable, Mhi Precious Jewel💎❤️\n\n" +
+                     "Let this not be just another celebration…\n" +
+                     "Let this be the beautiful beginning of our story.\n\n" +
+                     "From today, I want this Valentine's Day to mark the start of our relationship — officially, intentionally, and wholeheartedly.\n\n" +
+                     "I can't wait to start this journey with you 💕";
+
+        message.style.display = 'flex';
+        startHearts();
+        typeWriter(text, message, 40, () => {
+            setTimeout(() => {
+                message.style.display = 'none';
+                secondPage.style.display = 'block';
+                startGallery();
+            }, 8000);
+        });
+    });
+</script>
+
+</body>
+</html>
